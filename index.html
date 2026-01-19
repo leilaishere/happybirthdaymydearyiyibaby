@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 生日惊喜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffe0ec 0%, #ffd4e5 50%, #ffc9de 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 信封样式 - 精美设计 */
+        .envelope-wrapper {
+            position: relative;
+            animation: fadeIn 1s ease-in;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .envelope {
+            width: 380px;
+            height: 280px;
+            background: 
+                linear-gradient(135deg, transparent 0%, transparent 20%, rgba(255, 192, 203, 0.1) 20%, rgba(255, 192, 203, 0.1) 25%, transparent 25%, transparent 45%, rgba(255, 192, 203, 0.1) 45%, rgba(255, 192, 203, 0.1) 50%, transparent 50%),
+                linear-gradient(180deg, #ffffff 0%, #fffafc 100%);
+            background-size: 50px 50px, 100% 100%;
+            border-radius: 25px;
+            position: relative;
+            box-shadow: 
+                0 25px 70px rgba(255, 150, 200, 0.5),
+                inset 0 0 30px rgba(255, 182, 193, 0.3);
+            margin: 0 auto;
+            border: 5px solid transparent;
+            background-clip: padding-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 信封彩色边框 */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 25px;
+            padding: 5px;
+            background: linear-gradient(135deg, #ff69b4, #ff8dc7, #ffa6d9, #ffb3d9, #ffc9e4);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: -1;
+        }
+
+        /* 信封装饰花纹 */
+        .envelope::after {
+            content: '🌸 💖 🌸';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 24px;
+            opacity: 0.6;
+        }
+
+        /* 信封底部装饰 */
+        .envelope-decoration {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 20px;
+            opacity: 0.5;
+        }
+
+        /* 蝴蝶结emoji - 在信封正中间 */
+        .bow-container {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 120px;
+            line-height: 1;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(255, 105, 180, 0.5));
+            position: relative;
+            z-index: 10;
+        }
+
+        .bow-container:hover {
+            transform: scale(1.15);
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* 点我文字 - 在蝴蝶结正下方 */
+        .click-text {
+            margin-top: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff1493;
+            text-shadow: 2px 2px 8px rgba(255, 105, 180, 0.6);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* 蝴蝶特效 - 更多更快 */
+        .butterflies-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .butterfly {
+            position: absolute;
+            font-size: 45px;
+            animation: flyAcross 1.8s ease-in-out forwards;
+            opacity: 1;
+        }
+
+        @keyframes flyAcross {
+            0% {
+                left: -80px;
+                transform: translateY(0) rotate(0deg) scale(0.8);
+            }
+            25% {
+                transform: translateY(-40px) rotate(10deg) scale(1);
+            }
+            50% {
+                transform: translateY(-60px) rotate(-5deg) scale(1.1);
+            }
+            75% {
+                transform: translateY(-30px) rotate(15deg) scale(1);
+            }
+            100% {
+                left: 110%;
+                transform: translateY(0) rotate(25deg) scale(0.9);
+            }
+        }
+
+        /* 闪片特效 */
+        .sparkle {
+            position: absolute;
+            font-size: 25px;
+            animation: sparkleAnim 2s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5) rotate(180deg) translateY(-200px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.05);
+            }
+        }
+
+        /* 生日惊喜页面 */
+        .birthday-screen {
+            display: none;
+            animation: zoomIn 1s ease-out;
+        }
+
+        .birthday-screen.active {
+            display: block;
+        }
+
+        @keyframes zoomIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* 生日蛋糕 - 完美居中对齐 */
+        .cake-container {
+            position: relative;
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .cake {
+            margin: 0 auto;
+            animation: cakeAppear 1s ease-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 移动端调整蛋糕大小 */
+        @media (max-width: 768px) {
+            .cake-container {
+                margin: 0 auto 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cake-container {
+                margin: 0 auto 15px;
+            }
+        }
+
+        @keyframes cakeAppear {
+            0% {
+                transform: translateY(100px) scale(0);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(-20px) scale(1.1);
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* 蛋糕层 - 白色，完美对齐 */
+        .cake-layer {
+            background: linear-gradient(180deg, #ffffff 0%, #fff5f8 50%, #ffe8f0 100%);
+            border-radius: 20px 20px 0 0;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(200, 150, 180, 0.4);
+            border: 4px solid #ffc9e4;
+            overflow: visible;
+        }
+
+        .layer1 {
+            width: 250px;
+            height: 80px;
+        }
+
+        .layer2 {
+            width: 200px;
+            height: 70px;
+            margin-top: -8px;
+        }
+
+        .layer3 {
+            width: 150px;
+            height: 60px;
+            margin-top: -8px;
+        }
+
+        /* 移动端蛋糕层缩小 */
+        @media (max-width: 768px) {
+            .layer1 {
+                width: 200px;
+                height: 65px;
+            }
+            .layer2 {
+                width: 160px;
+                height: 55px;
+            }
+            .layer3 {
+                width: 120px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .layer1 {
+                width: 180px;
+                height: 60px;
+            }
+            .layer2 {
+                width: 140px;
+                height: 50px;
+            }
+            .layer3 {
+                width: 100px;
+                height: 45px;
+            }
+        }
+
+
+        /* 蛋糕奶油装饰 - 黄色 */
+        .cake-layer::before {
+            content: '';
+            position: absolute;
+            width: calc(100% - 8px);
+            height: 20px;
+            background: repeating-linear-gradient(
+                90deg,
+                #ffd700 0px,
+                #ffd700 15px,
+                #ffed4e 15px,
+                #ffed4e 30px
+            );
+            bottom: -4px;
+            left: 4px;
+            border-radius: 0 0 15px 15px;
+        }
+
+        /* 蛋糕装饰花纹 */
+        .cake-layer::after {
+            content: '';
+            position: absolute;
+            width: calc(100% - 40px);
+            height: 8px;
+            background: #ffb3d9;
+            top: 50%;
+            left: 20px;
+            border-radius: 10px;
+            transform: translateY(-50%);
+        }
+
+        /* 蛋糕草莓装饰 */
+        .strawberries {
+            position: absolute;
+            width: 100%;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            padding: 0 25px;
+            z-index: 5;
+        }
+
+        .strawberry {
+            font-size: 24px;
+            line-height: 1;
+            animation: bounce 2s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        .strawberry:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .strawberry:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        .strawberry:nth-child(4) {
+            animation-delay: 0.9s;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* 蜡烛 - 3根 */
+        .candles {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 25px;
+            margin: 0 auto;
+            width: 120px;
+            position: relative;
+            top: -15px;
+        }
+
+        /* 移动端蜡烛调整 */
+        @media (max-width: 768px) {
+            .candles {
+                gap: 20px;
+                width: 100px;
+                top: -12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .candles {
+                gap: 15px;
+                width: 80px;
+                top: -10px;
+            }
+        }
+
+        .candle {
+            width: 15px;
+            height: 60px;
+            background: linear-gradient(to bottom, #ff0000, #cc0000, #ff3333);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            border: 2px solid #990000;
+            box-shadow: 
+                0 5px 15px rgba(255, 0, 0, 0.6),
+                inset 0 2px 10px rgba(255, 100, 100, 0.5);
+        }
+
+        /* 移动端蜡烛缩小 */
+        @media (max-width: 768px) {
+            .candle {
+                width: 12px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .candle {
+                width: 10px;
+                height: 40px;
+            }
+        }
+
+        .candle::after {
+            content: '';
+            width: 4px;
+            height: 12px;
+            background: #4a2511;
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 3px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 火焰 */
+        .flame {
+            width: 22px;
+            height: 30px;
+            background: radial-gradient(circle at 50% 80%, #ffed4e 0%, #ffa500 40%, #ff6b00 70%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: absolute;
+            top: -38px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: flicker 0.5s ease-in-out infinite alternate;
+            box-shadow: 
+                0 0 30px #ffa500,
+                0 0 50px #ff6b00,
+                inset 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .flame::before {
+            content: '';
+            width: 12px;
+            height: 18px;
+            background: radial-gradient(circle at 50% 70%, #ffff99, #ffed4e);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes flicker {
+            0% {
+                transform: translateX(-50%) scaleY(1) scaleX(1);
+            }
+            100% {
+                transform: translateX(-50%) scaleY(1.15) scaleX(0.95);
+            }
+        }
+
+        /* 生日祝福文字 - 完美对齐 */
+        .birthday-message {
+            margin: 30px auto 0;
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 
+                0 0 20px rgba(255, 105, 180, 0.8),
+                0 0 40px rgba(255, 105, 180, 0.6),
+                3px 3px 10px rgba(150, 50, 100, 0.9);
+            padding: 20px 30px;
+            background: rgba(255, 105, 180, 0.3);
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            animation: slideUp 1.2s ease-out;
+            letter-spacing: 1px;
+            line-height: 1.5;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        /* 移动端文字缩小 */
+        @media (max-width: 768px) {
+            .birthday-message {
+                font-size: 24px;
+                padding: 15px 20px;
+                margin-top: 20px;
+                letter-spacing: 0.5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .birthday-message {
+                font-size: 20px;
+                padding: 12px 18px;
+                margin-top: 15px;
+            }
+        }
+
+        @keyframes slideUp {
+            0% {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 表情散落 */
+        .emojis {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .emoji {
+            position: absolute;
+            font-size: 40px;
+            animation: fall 4s ease-in infinite;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .reset-btn {
+            margin-top: 25px;
+            padding: 12px 35px;
+            font-size: 18px;
+            background: linear-gradient(45deg, #ff69b4, #ff8dc7);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6);
+        }
+
+        /* 移动端按钮优化 */
+        @media (max-width: 768px) {
+            .reset-btn {
+                font-size: 16px;
+                padding: 10px 30px;
+                margin-top: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .reset-btn {
+                font-size: 14px;
+                padding: 8px 25px;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 初始信封页面 -->
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope">
+                <div class="bow-container" id="bowContainer">
+                    🎀
+                </div>
+                <div class="envelope-decoration">💝 🎁 🎂 🎁 💝</div>
+            </div>
+            <div class="click-text">💝 点我 💝</div>
+        </div>
+
+        <!-- 蝴蝶和闪片特效容器 -->
+        <div class="butterflies-container" id="butterfliesContainer"></div>
+
+        <!-- 生日惊喜页面 -->
+        <div class="birthday-screen" id="birthdayScreen">
+            <div class="cake-container">
+                <div class="candles">
+                    <div class="candle"><div class="flame"></div></div>
+                    <div class="candle"><div class="flame"></div></div>
+                    <div class="candle"><div class="flame"></div></div>
+                </div>
+                <div class="cake">
+                    <div class="cake-layer layer3">
+                        <div class="strawberries">
+                            <span class="strawberry">🍓</span>
+                            <span class="strawberry">🍓</span>
+                        </div>
+                    </div>
+                    <div class="cake-layer layer2">
+                        <div class="strawberries">
+                            <span class="strawberry">🍓</span>
+                            <span class="strawberry">🍓</span>
+                            <span class="strawberry">🍓</span>
+                        </div>
+                    </div>
+                    <div class="cake-layer layer1">
+                        <div class="strawberries">
+                            <span class="strawberry">🍓</span>
+                            <span class="strawberry">🌸</span>
+                            <span class="strawberry">🍓</span>
+                            <span class="strawberry">🌸</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="birthday-message">
+                🎂 祝亲爱的依依 🎂<br>
+                🎉 生日快乐 🎉<br>
+                💃 舞技大增 💃
+            </div>
+            
+            <button class="reset-btn" id="resetBtn">再看一次</button>
+        </div>
+
+        <!-- 表情散落 -->
+        <div class="emojis" id="emojis"></div>
+    </div>
+
+    <!-- 生日快乐歌 -->
+    <audio id="birthdayMusic" preload="auto" loop>
+        <!-- 使用本地m4a文件 -->
+        <source src="birthday.m4a" type="audio/mp4">
+    </audio>
+
+    <script>
+        const bowContainer = document.getElementById('bowContainer');
+        const envelopeWrapper = document.getElementById('envelopeWrapper');
+        const birthdayScreen = document.getElementById('birthdayScreen');
+        const birthdayMusic = document.getElementById('birthdayMusic');
+        const emojisContainer = document.getElementById('emojis');
+        const resetBtn = document.getElementById('resetBtn');
+        const butterfliesContainer = document.getElementById('butterfliesContainer');
+
+        const emojiList = ['🎂', '🎉', '🎈', '🎁', '🎊', '💖', '💝', '🌸', '🦋', '✨', '🌟', '💫', '🎀', '🌺', '💐'];
+
+        // 创建蝴蝶飞过特效 - 更多不同样式的蝴蝶，立即出现
+        function createButterflies() {
+            // 不同样式的蝴蝶emoji
+            const butterflyEmojis = ['🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋', '🦋'];
+            
+            butterflyEmojis.forEach((emoji, index) => {
+                // 立即出现，不延迟
+                setTimeout(() => {
+                    const butterfly = document.createElement('div');
+                    butterfly.className = 'butterfly';
+                    butterfly.innerHTML = emoji;
+                    // 不同高度的蝴蝶
+                    butterfly.style.top = (10 + (index * 5) % 80) + '%';
+                    // 快速连续出现
+                    butterfly.style.animationDelay = '0s';
+                    // 速度更快
+                    butterfly.style.animationDuration = (1.5 + Math.random() * 0.8) + 's';
+                    butterfliesContainer.appendChild(butterfly);
+
+                    setTimeout(() => {
+                        butterfly.remove();
+                    }, 3000);
+                }, index * 80); // 间隔缩短到80ms，几乎同时出现
+            });
+        }
+
+        // 创建闪片特效
+        function createSparkles() {
+            const sparkleEmojis = ['✨', '💫', '⭐', '🌟', '✨', '💫', '⭐', '🌟', '✨', '💫'];
+            
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.innerHTML = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
+                    sparkle.style.left = (30 + Math.random() * 40) + '%';
+                    sparkle.style.top = (30 + Math.random() * 40) + '%';
+                    sparkle.style.animationDelay = (Math.random() * 0.5) + 's';
+                    sparkle.style.animationDuration = (1.5 + Math.random() * 1) + 's';
+                    butterfliesContainer.appendChild(sparkle);
+
+                    setTimeout(() => {
+                        sparkle.remove();
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        function createEmojis() {
+            // 创建持续散落的表情
+            setInterval(() => {
+                const emoji = document.createElement('div');
+                emoji.className = 'emoji';
+                emoji.innerHTML = emojiList[Math.floor(Math.random() * emojiList.length)];
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.animationDelay = Math.random() * 2 + 's';
+                emoji.style.animationDuration = (3 + Math.random() * 2) + 's';
+                emojisContainer.appendChild(emoji);
+
+                setTimeout(() => {
+                    emoji.remove();
+                }, 5000);
+            }, 300);
+        }
+
+        bowContainer.addEventListener('click', () => {
+            // 创建蝴蝶飞过特效
+            createButterflies();
+            
+            // 创建闪片特效
+            createSparkles();
+
+            // 播放生日快乐歌，持续1分钟
+            birthdayMusic.play().catch(err => {
+                console.log('音频播放失败:', err);
+            });
+            
+            // 1分钟后停止音乐
+            setTimeout(() => {
+                birthdayMusic.pause();
+                birthdayMusic.currentTime = 0;
+            }, 60000);
+
+            // 开始表情散落动画
+            setTimeout(() => {
+                createEmojis();
+            }, 1500);
+
+            // 切换到生日页面
+            setTimeout(() => {
+                envelopeWrapper.style.display = 'none';
+                birthdayScreen.classList.add('active');
+            }, 2500);
+        });
+
+        resetBtn.addEventListener('click', () => {
+            birthdayScreen.classList.remove('active');
+            envelopeWrapper.style.display = 'flex';
+            emojisContainer.innerHTML = '';
+            butterfliesContainer.innerHTML = '';
+            birthdayMusic.pause();
+            birthdayMusic.currentTime = 0;
+        });
+
+        // 备用音效
+        birthdayMusic.addEventListener('error', () => {
+            console.log('使用备用音乐方案');
+            // 可以替换为本地音频文件
+        });
+    </script>
+</body>
+</html>
